@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import type { Item, Shop } from "../src/types";
+import { SHOPS, hostMatchesShop } from "../src/shops";
+import type { Shop } from "../src/shops";
+import type { Item } from "../src/types";
 
-const allowedShops = new Set<Shop>(["jysk", "ikea"]);
+const allowedShops = new Set<string>(Object.keys(SHOPS));
 
 interface IssueEvent {
   issue?: {
@@ -62,12 +64,17 @@ function normalizeShop(value: string): Shop {
   return shop;
 }
 
-function normalizeUrl(value: string): string {
+function normalizeUrl(value: string, shop: Shop): string {
+  let url: URL;
   try {
-    return new URL(value.trim()).toString();
+    url = new URL(value.trim());
   } catch {
     throw new Error(`Invalid item URL: ${value}`);
   }
+  if (url.protocol !== "https:" || !hostMatchesShop(url, shop)) {
+    throw new Error(`URL must be https and on ${SHOPS[shop].host}: ${value}`);
+  }
+  return url.toString();
 }
 
 function generateItemId(existingItems: Item[]): string {
@@ -92,7 +99,7 @@ async function writeGithubOutput(values: Record<string, string>): Promise<void> 
   }
 
   const content = Object.entries(values)
-    .map(([key, value]) => `${key}=${value}`)
+    .map(([key, value]) => `${key}=${value.replace(/[\r\n]+/g, " ")}`)
     .join("\n");
 
   await appendFile(outputPath, `${content}\n`);
@@ -118,8 +125,8 @@ async function main(): Promise<void> {
 
   const fields = parseIssueFormBody(issueBody);
   const name = requiredField(fields, "Item name");
-  const url = normalizeUrl(requiredField(fields, "Item URL"));
   const shop = normalizeShop(requiredField(fields, "Shop"));
+  const url = normalizeUrl(requiredField(fields, "Item URL"), shop);
 
   const itemsPath = resolve("data/items.json");
   const items = JSON.parse(await readFile(itemsPath, "utf8")) as unknown;
