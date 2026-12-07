@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { scrapeAll } from "./scraper";
 import { sendEmail } from "./notifier";
+import { writeReport } from "./report";
 import type { Item, PriceEntry, PriceDrop, PriceHistory } from "./types";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -11,6 +12,7 @@ const __dirname = path.dirname(__filename);
 const DATA_DIR = path.join(__dirname, "..", "data");
 const ITEMS_PATH = path.join(DATA_DIR, "items.json");
 const HISTORY_PATH = path.join(DATA_DIR, "price_history.json");
+const IMAGES_PATH = path.join(DATA_DIR, "images.json");
 
 function loadJson<T>(filePath: string, fallback: T): T {
   try {
@@ -84,7 +86,9 @@ async function main(): Promise<void> {
   }
   console.log(`Tracking ${items.length} item(s)\n`);
 
-  const scrapedData = await scrapeAll(items);
+  const images = loadJson<Record<string, string>>(IMAGES_PATH, {});
+  const scrapedData = await scrapeAll(items, images);
+  fs.writeFileSync(IMAGES_PATH, JSON.stringify(images, null, 2) + "\n");
   console.log(`\nSuccessfully scraped ${Object.keys(scrapedData).length}/${items.length} items\n`);
 
   const history = loadJson<PriceHistory>(HISTORY_PATH, {});
@@ -104,6 +108,9 @@ async function main(): Promise<void> {
   const updatedHistory = updateHistory(items, scrapedData, history);
   saveHistory(updatedHistory);
   console.log("\nPrice history updated");
+
+  writeReport(items, updatedHistory, images, path.join(__dirname, "..", "site"));
+  console.log("Report written to site/index.html");
 
   // Fail the run when any item could not be scraped so the workflow alerts.
   const failed = items.length - Object.keys(scrapedData).length;

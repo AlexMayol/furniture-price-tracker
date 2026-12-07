@@ -9,7 +9,7 @@ const adapters: Record<string, Adapter> = {
   ikea,
 };
 
-async function scrapeProduct(page: Page, item: Item): Promise<PriceEntry | null> {
+async function scrapeProduct(page: Page, item: Item, images: Record<string, string>): Promise<PriceEntry | null> {
   console.log(`Scraping: ${item.name} [${item.shop}] (${item.url})`);
 
   const adapter = adapters[item.shop];
@@ -26,6 +26,12 @@ async function scrapeProduct(page: Page, item: Item): Promise<PriceEntry | null>
       shop: item.shop,
     };
 
+    // Best effort: product image for the HTML report; never fails the scrape.
+    const img = await page
+      .$eval('meta[property="og:image"]', (el) => el.getAttribute("content"))
+      .catch(() => null);
+    if (img?.startsWith("https://")) images[item.id] = img;
+
     const { current_price, original_price, on_sale, discount_pct } = entry;
     console.log(`  Price: ${current_price}€${on_sale ? ` (was ${original_price}€, -${discount_pct}%)` : ""}`);
 
@@ -37,13 +43,16 @@ async function scrapeProduct(page: Page, item: Item): Promise<PriceEntry | null>
   }
 }
 
-export async function scrapeAll(items: Item[]): Promise<Record<string, PriceEntry>> {
+export async function scrapeAll(
+  items: Item[],
+  images: Record<string, string> = {}
+): Promise<Record<string, PriceEntry>> {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
   const results: Record<string, PriceEntry> = {};
 
   for (const item of items) {
-    const data = await scrapeProduct(page, item);
+    const data = await scrapeProduct(page, item, images);
     if (data) {
       results[item.id] = data;
     }
