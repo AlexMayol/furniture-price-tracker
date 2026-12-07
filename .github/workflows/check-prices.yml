@@ -35,9 +35,28 @@ jobs:
           git diff --cached --quiet || git commit -m "Update price history [$(date -u +%Y-%m-%d)]"
           git push
 
+      - uses: actions/upload-pages-artifact@v5
+        if: ${{ !cancelled() && hashFiles('site/index.html') != '' }}
+        with:
+          path: site
+
       - name: Email on failure
         if: ${{ failure() }}
         run: npx tsx src/notify-failure.ts
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+  deploy-pages:
+    needs: check-prices
+    if: ${{ !cancelled() && needs.check-prices.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

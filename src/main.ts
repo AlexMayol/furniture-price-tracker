@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { scrapeAll } from "./scraper";
 import { sendEmail } from "./notifier";
+import { writeReport } from "./report";
 import type { Item, PriceEntry, PriceDrop, PriceHistory } from "./types";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -104,6 +105,9 @@ async function main(): Promise<void> {
   const updatedHistory = updateHistory(items, scrapedData, history);
   saveHistory(updatedHistory);
   console.log("\nPrice history updated");
+
+  writeReport(items, updatedHistory, path.join(__dirname, "..", "site"));
+  console.log("Report written to site/index.html");
 
   // Fail the run when any item could not be scraped so the workflow alerts.
   const failed = items.length - Object.keys(scrapedData).length;
