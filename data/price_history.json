@@ -117,6 +117,14 @@
       "discount_pct": 32,
       "date": "2026-10-22",
       "shop": "jysk"
+    },
+    {
+      "current_price": 199,
+      "original_price": null,
+      "on_sale": false,
+      "discount_pct": 0,
+      "date": "2026-12-07",
+      "shop": "jysk"
     }
   ],
   "altillo-fandrup-blanco": [
@@ -127,6 +135,76 @@
       "discount_pct": 0,
       "date": "2026-09-19",
       "shop": "jysk"
+    }
+  ],
+  "billy-oxberg-puerta-vidrio-blanco-49581530": [
+    {
+      "current_price": 224.98,
+      "original_price": null,
+      "on_sale": false,
+      "discount_pct": 0,
+      "date": "2026-12-07",
+      "shop": "ikea"
+    }
+  ],
+  "billy-oxberg-vidrio-nogal-29581847": [
+    {
+      "current_price": 259.98,
+      "original_price": null,
+      "on_sale": false,
+      "discount_pct": 0,
+      "date": "2026-12-07",
+      "shop": "ikea"
+    }
+  ],
+  "billy-oxberg-vidrio-roble-89581849": [
+    {
+      "current_price": 259.98,
+      "original_price": null,
+      "on_sale": false,
+      "discount_pct": 0,
+      "date": "2026-12-07",
+      "shop": "ikea"
+    }
+  ],
+  "billy-hogadal-blanco-39578463": [
+    {
+      "current_price": 129.99,
+      "original_price": null,
+      "on_sale": false,
+      "discount_pct": 0,
+      "date": "2026-12-07",
+      "shop": "ikea"
+    }
+  ],
+  "billy-oxberg-puerta-vidrio-blanco-99581486": [
+    {
+      "current_price": 139.99,
+      "original_price": null,
+      "on_sale": false,
+      "discount_pct": 0,
+      "date": "2026-12-07",
+      "shop": "ikea"
+    }
+  ],
+  "billy-oxberg-puertas-modulos-blanco-69581553": [
+    {
+      "current_price": 184.99,
+      "original_price": null,
+      "on_sale": false,
+      "discount_pct": 0,
+      "date": "2026-12-07",
+      "shop": "ikea"
+    }
+  ],
+  "billy-oxberg-puertas-modulos-roble-89483373": [
+    {
+      "current_price": 219.99,
+      "original_price": null,
+      "on_sale": false,
+      "discount_pct": 0,
+      "date": "2026-12-07",
+      "shop": "ikea"
     }
   ]
 }
