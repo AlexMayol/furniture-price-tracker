@@ -104,6 +104,13 @@ async function main(): Promise<void> {
   const updatedHistory = updateHistory(items, scrapedData, history);
   saveHistory(updatedHistory);
   console.log("\nPrice history updated");
+
+  // Fail the run when any item could not be scraped so the workflow alerts.
+  const failed = items.length - Object.keys(scrapedData).length;
+  if (failed > 0) {
+    console.error(`${failed}/${items.length} item(s) failed to scrape`);
+    process.exitCode = 1;
+  }
 }
 
 main().catch((err: unknown) => {

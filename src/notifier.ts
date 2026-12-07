@@ -48,7 +48,7 @@ function buildEmailHtml(drops: PriceDrop[]): string {
     </div>`;
 }
 
-export async function sendEmail(drops: PriceDrop[]): Promise<boolean> {
+async function send(subject: string, html: string): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.error("RESEND_API_KEY is not set, skipping email notification");
@@ -57,14 +57,11 @@ export async function sendEmail(drops: PriceDrop[]): Promise<boolean> {
 
   const resend = new Resend(apiKey);
 
-  const html = buildEmailHtml(drops);
-  const itemSummary = drops.map((d) => d.name).join(", ");
-
   try {
     const { data, error } = await resend.emails.send({
       from: "tracker@resend.dev",
       to: "amayol@freepik.com",
-      subject: `Price Drop: ${itemSummary}`,
+      subject,
       html,
     });
 
@@ -80,4 +77,16 @@ export async function sendEmail(drops: PriceDrop[]): Promise<boolean> {
     console.error(`Failed to send email: ${message}`);
     return false;
   }
+}
+
+export function sendEmail(drops: PriceDrop[]): Promise<boolean> {
+  const itemSummary = drops.map((d) => d.name).join(", ");
+  return send(`Price Drop: ${itemSummary}`, buildEmailHtml(drops));
+}
+
+export function sendFailureEmail(runUrl: string): Promise<boolean> {
+  return send(
+    "Price tracker run FAILED",
+    `<p>The Check Prices run failed or could not scrape some items: <a href="${runUrl}">${runUrl}</a></p>`
+  );
 }
