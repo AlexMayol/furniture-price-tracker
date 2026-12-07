@@ -1,6 +1,7 @@
 import type { Page } from "playwright";
 
-export type Shop = "jysk" | "ikea";
+import type { Shop } from "./shops";
+export type { Shop };
 
 export interface Item {
   id: string;
