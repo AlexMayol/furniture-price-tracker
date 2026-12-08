@@ -19,13 +19,11 @@ body:
       placeholder: "https://jysk.es/..."
     validations:
       required: true
-  - type: dropdown
+  - type: input
     id: shop
     attributes:
       label: Shop
-      description: The shop adapter to use for this item.
-      options:
-        - jysk
-        - ikea
+      description: "Shop adapter to use. Supported: jysk, ikea (keep in sync with src/shops.ts). Prefilled by the form on the tracker page."
+      placeholder: "jysk"
     validations:
       required: true
