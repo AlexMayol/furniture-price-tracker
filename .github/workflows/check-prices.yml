@@ -4,6 +4,13 @@ on:
   schedule:
     - cron: '0 8,20 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+
+# Never run two at once: runs commit price history to main.
+concurrency:
+  group: check-prices
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -33,6 +40,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/price_history.json data/images.json
           git diff --cached --quiet || git commit -m "Update price history [$(date -u +%Y-%m-%d)]"
+          git pull --rebase origin main
           git push
 
       - uses: actions/upload-pages-artifact@v5
