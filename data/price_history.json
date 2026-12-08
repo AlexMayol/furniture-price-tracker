@@ -206,5 +206,15 @@
       "date": "2026-12-07",
       "shop": "ikea"
     }
+  ],
+  "item-bdc26a4d-b6e8-48a8-8207-717a1c83a15d": [
+    {
+      "current_price": 104.99,
+      "original_price": null,
+      "on_sale": false,
+      "discount_pct": 0,
+      "date": "2026-12-08",
+      "shop": "ikea"
+    }
   ]
 }
